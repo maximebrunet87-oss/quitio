@@ -485,6 +485,22 @@ td.a{text-align:right;white-space:nowrap;text-transform:none}td.a input{width:13
 .ri{border-top:1px solid var(--bd);margin-top:10px;padding-top:10px}
 .ri .tag{margin:0 0 4px}
 .tag.late{background:var(--ac);color:#fff}
+body.auth #ttl,body.auth .sub{display:none}
+body.auth main{padding-top:0}
+.hero{margin:0 -20px;padding:34px 24px 58px;background:linear-gradient(160deg,#002fa7 0%,#0a1a4f 100%);color:#fff;border-radius:0 0 30px 30px;position:relative;overflow:hidden}
+body.auth .hero{margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(34px + env(safe-area-inset-top,0px))}
+.hero:after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.07)}
+.hero .logo{display:flex;align-items:center;gap:12px}
+.hero .logo span{font-size:34px;font-weight:800;letter-spacing:-1px}
+.hero .accroche{font-size:19px;font-weight:700;line-height:1.3;margin:22px 0 14px;max-width:320px}
+.hero ul{list-style:none;margin:0;padding:0}
+.hero li{display:flex;align-items:center;gap:10px;font-size:14px;margin:9px 0;color:#dfe6fb}
+.hero li i{flex:none;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:800;color:#fff}
+.authcard{position:relative;margin-top:-34px;box-shadow:0 10px 30px rgba(0,47,167,.14);padding:18px}
+.authcard h2{margin:0 0 4px;font-size:20px;color:var(--tx)}
+.authlinks{text-align:center;margin:14px 0}
+.authlinks a{color:var(--ac);font-weight:600;text-decoration:none}
+.authfoot{text-align:center;font-size:12px;margin-top:18px}
 </style>
 </head>
 <body>
@@ -1104,15 +1120,18 @@ async function pull(){
 function authView(){
   const mo=authMode,t={in:"Connexion",up:"Créer un compte",reset:"Mot de passe oublié",newpw:"Nouveau mot de passe"}[mo];
   $("ttl").textContent=t;
-  let h=authMsg?`<div class="msg">${esc(authMsg)}</div>`:"";
+  const logo=`<svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#fff"/><path d="M14 10h20v29l-2.5-2-2.5 2-2.5-2-2.5 2-2.5-2-2.5 2-2.5-2-2.5 2z" fill="#002fa7"/><text x="24" y="26.5" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="800" fill="#fff">€</text><rect x="18" y="30" width="12" height="2.2" rx="1.1" fill="#fff" opacity=".75"/></svg>`;
+  const full=mo=="in"||mo=="up";
+  let h=`<div class="hero"><div class="logo">${logo}<span>Quitio</span></div>`+(full?`<p class="accroche">Vos quittances de loyer, prêtes en un geste.</p><ul><li><i>✓</i>Quittances PDF générées en un clic</li><li><i>✓</i>Suivi des loyers, révision IRL et rentabilité</li><li><i>✓</i>Données privées, hébergées en Europe</li></ul>`:`<p class="accroche">${mo=="reset"?"Pas de panique, on vous renvoie un accès.":"Choisissez votre nouveau mot de passe."}</p>`)+`</div>`;
+  h+=authMsg?`<div class="msg" style="margin-top:14px">${esc(authMsg)}</div>`:"";
   if(loadErr)return h+`<div class="card"><b>Serveur injoignable</b><p class="mu">Vos données n’ont pas pu être chargées. Elles ne sont pas perdues. Vérifiez votre connexion puis réessayez.</p><button class="b" onclick="retryOpen()">Réessayer</button> <button class="g" onclick="logout(true)">Se déconnecter</button></div>`;
-  h+=`<div class="card"><b>${t}</b>`;
+  h+=`<div class="card authcard"><h2>${mo=="in"?"Bon retour 👋":t}</h2><p class="mu" style="margin:0 0 4px">${{in:"Connectez-vous pour retrouver vos biens.",up:"Gratuit, en moins d’une minute.",reset:"Indiquez l’adresse de votre compte.",newpw:"8 caractères minimum."}[mo]}</p>`;
   if(mo!="newpw")h+=`<label>Adresse e-mail</label><input id="a_mail" type="email" autocomplete="email" value="${esc(authEmail)}">`;
   if(mo!="reset")h+=`<label>${mo=="newpw"?"Nouveau mot de passe (8 caractères minimum)":"Mot de passe"}</label><input id="a_pw" type="password" autocomplete="${mo=="in"?"current-password":"new-password"}" onkeydown="if(event.key=='Enter')doAuth()">`;
   h+=`<br><br><button class="b" style="width:100%" ${authBusy?"disabled":""} onclick="doAuth()">${authBusy?"Patientez…":{in:"Se connecter",up:"Créer mon compte",reset:"Envoyer le lien par e-mail",newpw:"Enregistrer"}[mo]}</button></div>`;
-  if(mo=="in")h+=`<p class="mu"><a href="#" onclick="setAuth('up');return false">Créer un compte</a> · <a href="#" onclick="setAuth('reset');return false">Mot de passe oublié</a></p>`;
-  else if(mo!="newpw")h+=`<p class="mu"><a href="#" onclick="setAuth('in');return false">Retour à la connexion</a></p>`;
-  h+=`<p class="mu">Vos données (biens, locataires, paiements) sont enregistrées dans votre compte, sur un serveur situé dans l’Union européenne, et ne sont visibles que de vous.</p>`;
+  if(mo=="in")h+=`<p class="authlinks"><a href="#" onclick="setAuth('reset');return false">Mot de passe oublié ?</a></p><div class="card tint" style="text-align:center"><span class="mu">Pas encore de compte ?</span><br><button class="g" style="width:100%;margin-top:10px" onclick="setAuth('up')">Créer mon compte</button></div>`;
+  else if(mo!="newpw")h+=`<p class="authlinks"><a href="#" onclick="setAuth('in');return false">← J’ai déjà un compte</a></p>`;
+  h+=`<p class="mu authfoot">Vos biens, locataires et paiements ne sont visibles que de vous.<br>Serveur situé dans l’Union européenne.</p>`;
   return h;
 }
 let authEmail="";
@@ -1166,9 +1185,9 @@ function cloudCard(){
 function vProfil(){return(sb&&user?cloudCard():"")+vProfil0()}
 function render(){
   if(sb&&(!user||authMode=="newpw"||loadErr)){
-    $("nav").style.display="none";$("app").innerHTML=authView();return;
+    document.body.classList.add("auth");$("nav").style.display="none";$("app").innerHTML=authView();return;
   }
-  $("nav").style.display="";render0();
+  document.body.classList.remove("auth");$("nav").style.display="";render0();
 }
 async function init(){
   if(!(CFG.url&&CFG.key&&window.supabase))return initLocal();
